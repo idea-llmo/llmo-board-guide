@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>LLMOボードの仕組みと使い方</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b0f22);--band:light-dark(#f1f4fb,#111733);--ink:light-dark(#141a2c,#eef1fb);--sub:light-dark(#4b5672,#aab4d2);--line:light-dark(#d9dfec,#2b3459);--blue:light-dark(#0017c1,#93a4ff);--blueb:light-dark(#e6eafd,#1b2558);--man:light-dark(#9a3a17,#f0a988);--manb:light-dark(#fbeee6,#3a2219);--navy:#0c1230}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.8 "Noto Sans JP","Hiragino Sans","Yu Gothic",sans-serif;overflow-x:clip}
+section,header,footer{padding:clamp(40px,6vw,76px) max(5vw,16px)}section>*,header>*,footer>*{max-width:1160px;margin-inline:auto}
+section:nth-of-type(even){background:var(--band)}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.2;font-weight:800;margin:0 auto 16px}h2{font-size:clamp(24px,3.2vw,32px);line-height:1.4;font-weight:800;margin:0 auto 8px;text-wrap:balance}h3{font-size:18px;line-height:1.5;margin:0 0 4px;font-weight:700}
+p{margin:0 0 1em}.lead{color:var(--sub);max-width:1160px;margin-bottom:28px}.lead>span{display:block;max-width:44em}
+a{color:var(--blue);text-underline-offset:3px}:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+header{background:var(--navy);color:#fff}header p{color:#c5cdea;max-width:1160px;font-size:17px}header p span{display:block;max-width:40em}
+.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:34px;list-style:none;padding:0;margin:34px auto 0}
+.flow li{position:relative;background:#1a2350;border-radius:12px;padding:20px 20px 22px}.flow li:last-child{background:#9a3a17}
+.flow li:not(:last-child)::after{content:"";position:absolute;right:-24px;top:50%;width:12px;height:12px;border-top:3px solid #93a4ff;border-right:3px solid #93a4ff;transform:translateY(-50%) rotate(45deg)}
+.flow small{display:block;font-size:13px;color:#c5cdea;font-weight:500}.flow li:last-child small{color:#fbdccd}.flow b{display:block;font-size:21px;line-height:1.4;margin:2px 0 8px}.flow span{display:block;font-size:14.5px;line-height:1.7;color:#e4e8f8}
+.key{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:20px;font-size:14px;color:#c5cdea}.key i{display:inline-block;width:13px;height:13px;border-radius:3px;background:#3a49a0;margin-right:7px;vertical-align:-1px}.key .m{background:#c2592d}
+nav{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;gap:4px;overflow-x:auto;padding:0 max(5vw,16px)}nav a{flex:none;padding:12px 14px;font-size:14.5px;font-weight:700;color:var(--ink);text-decoration:none}nav a:hover{color:var(--blue);box-shadow:inset 0 -3px var(--blue)}
+.ask{border-top:2px solid var(--ink)}.ask article{display:grid;grid-template-columns:256px minmax(0,1fr) minmax(0,1fr);gap:8px 32px;padding:24px 0;border-bottom:1px solid var(--line)}.ask p{margin:0;font-size:15px;color:var(--sub)}
+.say{background:var(--blueb);border-radius:10px;padding:14px 16px;display:flex;gap:12px;align-items:center;justify-content:space-between}.say q{quotes:"「" "」";font-weight:700;font-size:15px;line-height:1.7}
+button{flex:none;font:700 14px/1 inherit;font-family:inherit;min-height:44px;padding:0 16px;border-radius:8px;border:1.5px solid var(--blue);background:var(--bg);color:var(--blue);cursor:pointer}button:hover{background:var(--blue);color:var(--bg)}
+table{width:100%;border-collapse:collapse;font-size:15px}th{font-size:13.5px;color:var(--sub);text-align:left;font-weight:700;border-bottom:2px solid var(--ink);padding:8px 14px 8px 0}td{border-bottom:1px solid var(--line);padding:14px 14px 14px 0;vertical-align:top;line-height:1.7}td:first-child{font-weight:700}
+.tag{display:inline-block;font-size:13px;font-weight:700;padding:1px 10px;border-radius:20px;background:var(--blueb);color:var(--blue);white-space:nowrap}.tag.m{background:var(--manb);color:var(--man)}
+.cal{display:grid;gap:10px}.cal div{display:grid;grid-template-columns:210px minmax(0,1fr);gap:16px;align-items:center;font-size:15px}.cal b{line-height:1.4}.cal small{display:block;font-weight:400;font-size:13px;color:var(--sub)}
+.bar{position:relative;height:38px;background:repeating-linear-gradient(90deg,var(--line) 0 1px,transparent 1px calc(100%/6.2));border-right:1px solid var(--line)}.bar i{position:absolute;top:5px;bottom:5px;min-width:10px;background:var(--blue);border-radius:4px}.bar em{position:absolute;top:0;line-height:38px;font-style:normal;font-size:13.5px;font-weight:700;padding:0 8px;white-space:nowrap}
+.ax{height:auto!important;font-size:13px;color:var(--sub);display:flex!important}.ax span{flex:5;white-space:nowrap}.ax span:last-child{flex:1.2;direction:rtl}
+.steps{list-style:none;margin:0 auto;padding:0;counter-reset:s;border-top:2px solid var(--ink)}.steps li{counter-increment:s;display:grid;grid-template-columns:44px 210px minmax(0,1fr) auto;gap:4px 20px;padding:16px 0;border-bottom:1px solid var(--line);align-items:baseline}.steps li::before{content:counter(s);font-size:24px;font-weight:800;color:var(--blue);line-height:1}.steps li.m::before{color:var(--man)}.steps span:not(.tag){font-size:15px;color:var(--sub)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:44px}.two h3{font-size:20px;margin-bottom:10px}.two ul{margin:0;padding-left:1.2em;font-size:15px}.two li{margin-bottom:8px}
+.stop{background:var(--manb);border-radius:12px;padding:20px 24px;margin-top:32px}.stop h3{color:var(--man)}.stop p{margin:0;font-size:15px}
+footer{background:var(--navy);color:#c5cdea;font-size:14px}footer a{color:#fff}
+@media(max-width:960px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}.flow li:nth-child(2)::after{right:auto;left:50%;top:auto;bottom:-24px;transform:translateX(-50%) rotate(135deg)}.ask article{grid-template-columns:minmax(0,1fr)}.steps li{grid-template-columns:36px minmax(0,1fr) auto}.steps li>span:not(.tag){grid-column:2/-1;grid-row:2}}
+@media(max-width:600px){.flow,.two{grid-template-columns:minmax(0,1fr);gap:32px}.flow li:not(:last-child)::after{right:auto;left:50%;top:auto;bottom:-22px;transform:translateX(-50%) rotate(135deg)}.cal div{grid-template-columns:minmax(0,1fr);gap:2px}.cal .axr b{display:none}.say{align-items:flex-start;flex-direction:column}
+.stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0 3px 7.5em}.stack td::before{content:attr(data-l);float:left;width:7em;margin-left:-7.5em;color:var(--sub);font-size:13.5px;font-weight:700}.stack td:first-child{padding:0 0 4px;font-size:17px}.stack td:first-child::before{display:none}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.ask .sk{display:block;margin-top:6px;font-size:13px;color:var(--sub);overflow-wrap:anywhere}
+.tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding:16px max(5vw,16px);max-width:calc(1160px + 10vw);margin-inline:auto}
+.tabs button{min-height:76px;padding:12px 20px;text-align:left;border:2px solid var(--line);border-radius:12px;color:var(--ink);line-height:1.5}.tabs button b{display:block;font-size:20px}.tabs button span{font-weight:500;font-size:14px;color:var(--sub)}
+.tabs button:hover{background:var(--blueb);color:var(--ink)}.tabs button[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:var(--bg)}.tabs button[aria-selected=true] span{color:inherit}
+.tabw{position:sticky;top:0;z-index:5;background:var(--bg);border-block:1px solid var(--line)}.tabw.s .tabs{padding-block:8px}.tabw.s .tabs button{min-height:44px;padding-block:6px}.tabw.s .tabs button span{display:none}.tabw.s .tabs button b{font-size:16px}
+.panel section:nth-of-type(even){background:var(--band)}.panel section:nth-of-type(odd){background:var(--bg)}.panel>.pf .flow li{background:var(--band);color:var(--ink);border:1px solid var(--line)}.pf .flow small{color:var(--sub)}.pf .flow span{color:var(--sub)}.pf .flow li:not(:last-child)::after{border-color:var(--blue)}.pf .flow li.h{background:var(--manb);border-color:transparent}.pf .flow li:last-child small{color:var(--sub)}
+.pf .flow li:last-child{background:var(--band)}.pf .flow li.h:last-child{background:var(--manb)}
+html{scroll-padding-top:110px}section>p,header>p,footer>p{margin-left:auto;margin-right:auto}section>p.lead,header>p{width:100%}
+.map{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 44px}.map ol{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}.map li{display:grid;grid-template-columns:32px minmax(0,1fr);gap:4px 12px;padding:12px 0;border-bottom:1px solid var(--line)}.map li>b{width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--bg);display:grid;place-items:center;font-size:14px}.map li div b{display:block;line-height:1.6}.map li div span{font-size:14.5px;color:var(--sub);line-height:1.7;display:block}
+.mk{display:inline-block;width:16px;height:16px;border-radius:50%;vertical-align:-2px;margin-right:6px}.mk.a{background:var(--blue)}.mk.n{border:2px solid var(--line)}
+@media(max-width:600px){.map{grid-template-columns:minmax(0,1fr)}.tabs{gap:8px}.tabs button{padding:10px 12px;min-height:56px}.tabs button b{font-size:16px}.tabs button span{display:none}}
+.hd{margin-top:28px;background:#1a2350;border-radius:12px;overflow:hidden}.hd th{color:#c5cdea;border-color:#3a49a0;padding:12px 16px}.hd td{color:#e4e8f8;border-color:#2b3459;padding:12px 16px;font-size:14.5px}.hd td:first-child{color:#fff}@media(max-width:600px){.hd td.hd,.hd td::before{color:#aab4d2!important}.hd td{padding-left:8em}.hd td:first-child{padding:8px 16px 4px}.hd tr{border-color:#2b3459}}</style>
+</head><body>
+<header>
+<h1>LLMOボードの仕組みと使い方</h1>
+<p><span>生成AIに自社やクライアントがどう紹介されているかを毎月測り、次の施策につなげるボードです。自社版とクライアント版では、作り方と更新のされ方が違います。</span></p>
+<table class="stack hd"><thead><tr><th>違うところ</th><th data-s="自社版">自社版（リサピー®・IDEA LLMO）</th><th>クライアント版</th></tr></thead><tbody>
+<tr><td>更新のきっかけ</td><td>毎日、自動で確かめる。AIの回答がその月の分にそろったら始まる</td><td>担当者が頼んだとき。定例の日から逆算して頼む</td></tr>
+<tr><td>流入と問い合わせ</td><td>GA4・Search Console・HubSpot から取り込む</td><td>アクセス解析の権限をいただいた会社だけ。無い会社は「データなし」と理由を出す</td></tr>
+<tr><td>施策</td><td>60施策のロードマップと、作業報告シートの進み具合</td><td>買い手3人の分析と、施策リスト。定例で決めて進める</td></tr>
+<tr><td>届けるもの</td><td>月次レポート</td><td>月次レポートと、前の月からの変化レポート</td></tr>
+<tr><td>公開の前の確認</td><td>プログラムと、監査役のClaude</td><td>プログラムと、担当者。監査役は頼んだとき</td></tr>
+</tbody></table>
+</header>
+<div class="tabw"><div class="tabs" role="tablist" aria-label="ボードの種類">
+<button type="button" role="tab" id="t-own" aria-controls="own" aria-selected="true"><b>自社版</b><span>リサピー®・IDEA LLMO</span></button>
+<button type="button" role="tab" id="t-client" aria-controls="client" aria-selected="false" tabindex="-1"><b>クライアント版</b><span>各社のボードと、ハクピー・レポピー・IDEA DESIGN</span></button>
+</div></div>
+
+<div class="panel" id="own" role="tabpanel" aria-labelledby="t-own">
+<section class="pf"><h2>待っていれば、AIの回答がそろった日に新しくなります</h2>
+<p class="lead"><span>人がするのは、作業報告シートを書くことと、できあがりを見ることだけです。</span></p>
+<ol class="flow"><li><small>毎月、自動</small><b>Ahrefsが聞く</b><span>決めた質問を4つのAIに聞き、回答と引用元をためる</span></li><li><small>毎日 10:17</small><b>そろったか確かめる</b><span>4つのAIの取得日が、すべてその月になったかを見る</span></li><li><small>そろった日</small><b>Claudeが作り直す</b><span>判定、画面、月次レポート、検査までを続けて行う</span></li><li class="h"><small>公開のあと</small><b>人が見て決める</b><span>先に進める3件を見て、次の施策を決める</span></li></ol></section>
+<section><h2>作り方：ひな形に、自社だけの4つを足しています</h2><p class="lead"><span>画面の形は、クライアント版と同じひな形です。自社版だけにあるものは次の4つです。</span></p>
+<table class="stack"><thead><tr><th>自社版だけのもの</th><th>中身</th><th>もとのデータ</th></tr></thead><tbody>
+<tr><td>取り組みの全体像</td><td>目的、いまの位置、課題、次の一手を1枚に</td><td>月次の結果と、決まった方針</td></tr>
+<tr><td>流入と問い合わせ</td><td>訪問数、AIから来た人の動き、問い合わせの件数</td><td>GA4・Search Console・HubSpot</td></tr>
+<tr><td>ロードマップ</td><td>60施策を5つの章に分け、先に進める3件を最初に出す</td><td>施策の一覧と、結果の記録</td></tr>
+<tr><td>スケジュール</td><td>担当・状況・日程</td><td>作業報告シート（担当者が書く）</td></tr></tbody></table></section>
+<section><h2>更新のされ方：7つの段階で進みます</h2><p class="lead"><span>検査に通らなかったときは公開せず、止まった理由を知らせます。</span></p><ol class="steps" id="up1"></ol>
+<div class="stop"><h3>いまの状態（2026年12月31日）</h3><p>確かめるところまでは自動です。公開先に書き込む設定がまだのため、準備ができたら知らせ、頼まれてから公開しています。</p></div></section>
+<section><h2>新しくなる時期は、質問ごとの取得日で決まります</h2><p class="lead"><span>月初にいっせいには変わりません。下は2027年1月の見込みです（前回の取得日に30日を足した目安）。</span></p><div class="cal" id="cal1"></div>
+<div class="two" style="margin-top:36px"><div><h3>作業報告シートは、更新のときに読みます</h3><p style="font-size:15px">書いてもすぐには変わりません。月次の更新が動くときに、まとめて読み込みます。月末までに書いておけば反映されます。</p></div><div><h3>流入と問い合わせは、途中の週でも頼めます</h3><p style="font-size:15px">月の途中の数字は、薄い色で「途中」と分かるように出ます。</p></div></div></section>
+<section><h2>頼み方：この一文をClaudeに送ります</h2><p class="lead"><span>どの一文にも、決まった手順と道具（スキル）があります。だれが頼んでも同じ画面と同じ検査で仕上がります。</span></p><div class="ask" id="ask1"></div></section>
+</div>
+
+<div class="panel" id="client" role="tabpanel" aria-labelledby="t-client" hidden>
+<section class="pf"><h2>頼んだときに新しくなります。定例から逆算して頼みます</h2>
+<p class="lead"><span>AIの回答は自動でたまりますが、ボードは頼むまで前の月のままです。ハクピー・レポピー・IDEA DESIGN も、作り方と更新はこちらと同じです。</span></p>
+<ol class="flow"><li><small>毎月、自動</small><b>Ahrefsが聞く</b><span>会社ごとに決めた質問を聞き、回答と引用元をためる</span></li><li class="h"><small>定例から逆算して</small><b>担当者が頼む</b><span>「◯◯のボードを今月のデータで更新して」と送る</span></li><li><small>頼まれた日</small><b>Claudeが作り直す</b><span>判定、画面、月次レポート、変化レポート、検査まで</span></li><li class="h"><small>届ける前</small><b>担当者が確かめる</b><span>表現と施策の順番を見てから、クライアントに届ける</span></li></ol></section>
+<section><h2>作り方：質問を決めるところから始めます</h2><p class="lead"><span>最初の回答が届くまで、ボードは作れません。質問を先に登録しておくと早く進みます。</span></p><ol class="steps" id="nw"></ol>
+<div class="two" style="margin-top:36px"><div><h3>先に用意するもの</h3><ul><li>会社名・サービス名の正式な書き方と、公式サイトのURL</li><li>AIに聞く質問（名前を出す質問10問、出さない質問40問、買い手の質問27問が目安）</li><li>買い手3人の人物像と、比べたい競合</li><li>GA4の「閲覧者」とSearch Consoleの「制限付き」の権限（流入を載せるとき）</li></ul></div><div><h3>商談の前なら、提案用β</h3><p style="font-size:15px">質問は30問、AIは3つ、施策は20本に絞った簡易版です。受注したら、買い手の分析と月次の更新が付いた本番のボードに作り替えます。</p></div></div></section>
+<section><h2>更新のされ方：頼んでから、8つの段階で進みます</h2><p class="lead"><span>検査に通らなかったときは公開せず、止まった理由を知らせます。</span></p><ol class="steps" id="up2"></ol></section>
+<section><h2>頼める時期は、AIの回答がそろう日で決まります</h2><p class="lead"><span>そろう前に頼むと、前の月の回答が混じります。下は2027年1月の見込みです（前回の取得日に30日を足した目安）。</span></p><div class="cal" id="cal2"></div>
+<table class="stack" style="margin-top:36px"><thead><tr><th>変わるもの</th><th>いつ変わるか</th></tr></thead><tbody>
+<tr><td>AIの回答と判定</td><td>月次の更新を頼んだとき</td></tr><tr><td>流入と問い合わせ</td><td>月次の更新のとき。権限が無い会社は「データなし」のまま</td></tr><tr><td>公式サイトの診断</td><td>サイトを変えたあとに頼んだとき</td></tr><tr><td>名前が載っているページ</td><td>月次の更新のとき（Ahrefs から取り込む）</td></tr><tr><td>買い手の分析・施策リスト</td><td>定例で決まったとき</td></tr><tr><td>画面の形</td><td>ひな形を直したとき、全社いっしょに。数字は変わらない</td></tr></tbody></table></section>
+<section><h2>頼み方：この一文をClaudeに送ります</h2><p class="lead"><span>「◯◯」を会社名かサービス名に変えて使ってください。どの一文にも、決まった手順と道具（スキル）があります。</span></p><div class="ask" id="ask2"></div></section>
+</div>
+
+<section style="background:var(--band)"><h2>ボードの見かたは、どちらも同じです</h2><p class="lead"><span>左のメニューの番号の順に読むと、いまの状況から次の施策までがつながります。ボードの中の「使い方」に、4本の短い動画があります。</span></p>
+<div class="map"><div><h3>いまの状況</h3><ol id="m1"></ol></div><div><h3>これからの施策</h3><ol id="m2"></ol></div></div>
+<table class="stack" style="margin-top:36px"><thead><tr><th>印と言葉</th><th>意味</th></tr></thead><tbody>
+<tr><td><i class="mk a"></i>名前あり</td><td>AIの回答の本文に、社名かサービス名が出た</td></tr><tr><td>花丸（強い推奨）</td><td>「最有力」「第一候補」のように、AIがはっきり推した。2つのClaudeが別々に読んで決める</td></tr><tr><td><i class="mk n"></i>名前なし</td><td>回答はあったが、名前は出なかった</td></tr><tr><td>名指ししない質問</td><td>「おすすめの会社は？」のように、社名を入れずに聞く質問。割合と順位は、この質問で計算する</td></tr><tr><td>買い手の質問</td><td>買い手3人が聞きそうな「おすすめ・選び方・失敗」の質問</td></tr><tr><td>ぶれの範囲</td><td>件数が少なく、増えた・減ったと言い切れない差</td></tr></tbody></table></section>
+<section style="background:var(--bg)"><h2>公開の前に、3段で確かめます</h2><p class="lead"><span>プログラムの検査は、どのボードでも公開の前に毎回動きます。</span></p>
+<table class="stack"><thead><tr><th>だれが</th><th>自社版</th><th>クライアント版</th><th>何を確かめるか</th></tr></thead><tbody>
+<tr><td>プログラム</td><td>毎回</td><td>毎回</td><td>画面の数字を元のデータから数え直す。はみ出し、リンク切れ、前の月との差も見る</td></tr>
+<tr><td>監査役のClaude</td><td>月次の更新のたび</td><td>頼まれたとき、画面を変えたとき</td><td>作った側とは別に、元の回答から数字と判定を確かめ、言い過ぎの文を探す</td></tr>
+<tr><td>担当者</td><td>公開のあと</td><td>クライアントに届ける前</td><td>施策の順番、見せてよい表現か、先方の事情と合っているか</td></tr></tbody></table></section>
+<section style="background:var(--band)"><h2>データは、5か所にためています</h2><p class="lead"><span>それぞれのURLは、社内の案件管理表にある「データの置き場所」にまとめています。</span></p>
+<table class="stack"><thead><tr><th>場所</th><th>入っているもの</th><th>新しくなるとき</th></tr></thead><tbody>
+<tr><td>Ahrefs Brand Radar</td><td>AIの回答の全文、引用元、取得日。過去の月も取り出せる</td><td>AIごとに月1回、自動</td></tr>
+<tr><td>案件管理表（スプレッドシート）</td><td>全ボードのURL、公開した日、次にそろう目安</td><td>頼まれたとき、月次の更新のとき</td></tr>
+<tr><td>LLMO 月次データ台帳（スプレッドシート）</td><td>全社の月ごとの数字、質問ごとの結果、回答の本文</td><td>ボードの月次の更新のあと</td></tr>
+<tr><td>GitHub</td><td>公開しているボードとレポート。中身は暗号化していて、パスワードが無いと読めない</td><td>ボードを公開したとき</td></tr>
+<tr><td>Google Drive</td><td>クライアントに出したレポート</td><td>レポートを出したとき</td></tr></tbody></table></section>
+<footer><p>IDEATECH の社内向けの説明ページです。クライアント名、数字、パスワードは載せていません。内容は2026年12月31日時点のものです。</p></footer>
+<script>{
+const $=i=>document.getElementById(i);
+const ask=(id,a)=>$(id).innerHTML=a.map(([t,d,q,k])=>`<article><h3>${t}</h3><p>${d}<small class="sk">スキル：${k}</small></p><div class="say"><q>${q}</q><button type="button" data-q="${q}">コピー</button></div></article>`).join('');
+ask('ask1',[
+['今週の数字にしたい','自動の更新を待たずに、取れているところまで取り直します。','自社ダッシュボードを今週分に更新して','ideatech-llmo-self-monitoring'],
+['流入と問い合わせだけ見たい','GA4・Search Console・HubSpot から取り直します。','リサピーのボードの流入と問い合わせを今週分に更新して','llmo-flow-update'],
+['ロードマップを新しくしたい','施策の結果と、先に進める3件を見直します。','ロードマップを更新して','ideatech-llmo-self-monitoring'],
+['もう一度検査したい','作ったときとは別のClaudeが、元の回答から数え直します。','リサピーのボードを監査役として検査して。直すところがあれば教えて','llmo-board-audit'],
+['画面や機能を変えたい','ひな形を1か所直し、全部のボードを同じ画面に作り直します。','ボードの◯◯を変えて、全部のボードに反映して','llmo-all-boards-update']]);
+ask('ask2',[
+['ボードを更新したい','月次レポートと、前の月からの変化レポートもいっしょに作ります。','◯◯のボードを今月のデータで更新して、変化レポートも作って','idea-llmo-monthly-update'],
+['新しくボードを作りたい','Ahrefsに質問が登録されていることが前提です。まだなら、質問づくりから頼めます。','◯◯のLLMOダッシュボードを新しく作って','idea-llmo-dashboard'],
+['商談の前に簡易版がほしい','約45ページのレポートと、提案用の文書も付きます。','◯◯の提案用βを作って','idea-llmo-presales-dashboard'],
+['届ける前に検査したい','作ったときとは別のClaudeが、元の回答から数え直します。','◯◯のボードを監査役として検査して。直すところがあれば教えて','llmo-board-audit'],
+['次にいつ頼めるか知りたい','AIごとの取得日と、次にそろう目安を新しくします。','案件管理表の更新日を最新にして','llmo-kanrihyo-update'],
+['過去の回答を探したい','全社の月ごとの数字と、回答の本文をためた台帳から探します。','台帳から◯◯の回答を探して','llmo-ledger-update']]);
+document.addEventListener('click',async e=>{const b=e.target.closest('button[data-q]');if(!b)return;try{await navigator.clipboard.writeText(b.dataset.q);b.textContent='コピー済み'}catch{b.textContent='長押しで選択'}setTimeout(()=>b.textContent='コピー',1800)});
+const cal=(id,R)=>$(id).innerHTML='<div class="axr"><b></b><span class="bar ax" style="background:none;border:0">'+[1,6,11,16,21,26,31].map(d=>`<span>${d}日</span>`).join('')+'</span></div>'+R.map(([n,s,a,b,l])=>{const x=(a-1)/31*100,w=(b-a+1)/31*100,r=x+w>70;return`<div><b>${n}<small>${s}</small></b><span class="bar"><i style="left:${x}%;width:${w}%"></i><em style="${r?`right:${100-x}%`:`left:${x+w}%`}">${l}</em></span></div>`}).join('');
+cal('cal1',[['Perplexity','2つのボードとも',2,3,'3日ごろ'],['リサピー®','質問を足した日で2回に分かれる',10,18,'10〜18日'],['IDEA LLMO','',18,18,'18日ごろ']]);
+cal('cal2',[['Perplexity','すべてのボード',2,3,'3日ごろ'],['クライアント各社','会社ごとに違う',11,28,'11〜28日'],['ハクピー','',18,18,'18日ごろ'],['レポピー','',25,25,'25日ごろ'],['IDEA DESIGN','',29,29,'29日ごろ']]);
+const S=(id,a)=>$(id).innerHTML=a.map(([t,d,m])=>`<li class="${m&&m!=='自動'?'m':''}"><h3>${t}</h3><span>${d}</span><span class="tag ${m&&m!=='自動'?'m':''}">${m||'Claude'}</span></li>`).join('');
+S('up1',[['そろったか確かめる','4つのAIの取得日が、すべてその月になっているかを見る','自動'],['取り込む','回答、流入と問い合わせ、作業報告シートを読み込む'],['判定する','2つのClaudeが別々に読み、割れたものは元の回答を読み直して決める'],['作り直す','画面、答えの文、月次レポートを作る'],['検査する','プログラムの照合と、監査役のClaudeの確認'],['公開して記録する','パスワード付きで公開し、台帳に数字と回答を、管理表に日付を残す'],['見て、決める','次に進める施策を決め、作業報告シートに書く','人']]);
+S('up2',[['頼む','定例の日を伝えて頼む。GA4の権限や、発表した施策があれば添える','担当者'],['そろったか確かめる','その会社のAIの取得日が、すべてその月になっているかを見る'],['取り込む','回答と、名前が載っているページを取り込む。権限があれば流入も'],['判定する','2つのClaudeが別々に読み、割れたものは元の回答を読み直して決める'],['作り直す','画面、月次レポート、変化レポート（A4）を作る'],['検査する','プログラムが、画面の数字を元のデータから数え直す'],['公開して記録する','パスワード付きで公開し、台帳と管理表に残す'],['確かめて、届ける','表現と施策の順番を見てから、URLとパスワードを別々に送る','担当者']]);
+S('nw',[['質問と競合を決める','買い手がAIに聞きそうな言い方で、名前を出す質問と出さない質問を作る','担当者'],['Ahrefsに登録する','登録した日に最初の回答が取れる。次からは約30日おき'],['事実を確かめる','会社名、料金、競合、サイトの作りを公式の情報で調べる'],['ボードを作る','いまの状況、これからの施策、レポートの3つを作る'],['検査して公開する','検査のあと、パスワードを付けて公開する'],['案件管理表に足す','URLと定例の日を1行で登録する','担当者'],['確かめて、案内する','担当者が目を通してから、URLとパスワードを別々に送る','担当者']]);
+const M=(id,a,n)=>$(id).innerHTML=a.map(([t,d],i)=>`<li><b>${i+n}</b><div><b>${t}</b><span>${d}</span></div></li>`).join('');
+M('m1',[['公式サイトの診断','AIに読まれる作りか。20項目で採点する'],['AIの情報源','どのページが根拠にされているか。社外のどこに名前が載っているか'],['AIの回答','回答早見表で全部の回答を読める。5つの問いで、どこでつまずいているかを見る'],['流入と問い合わせ','AIで知った人が、サイトに来て、問い合わせたか']],1);
+M('m2',[['買い手の分析','誰に、どの強みを、どう伝えるか'],['ロードマップ（自社版など）','何を、どの順番で進めるか'],['施策リスト','1つずつ、理由・やること・測り方を見る'],['実行と結果','定例で決まったことと、やった施策の効き目']],5);
+document.querySelectorAll('.stack').forEach(t=>{const h=[...t.rows[0].cells].map(c=>c.dataset.s||c.textContent);[...t.tBodies[0].rows].forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]))});
+const T=[...document.querySelectorAll('[role=tab]')],tw=document.querySelector('.tabw');
+const go=(k,mv)=>{T.forEach(t=>{const on=t.getAttribute('aria-controls')===k;t.setAttribute('aria-selected',on);t.tabIndex=on?0:-1;$(t.getAttribute('aria-controls')).hidden=!on});if(mv){history.replaceState(null,'','#'+k);const y=$(k).getBoundingClientRect().top+scrollY-tw.offsetHeight;if(scrollY>y)scrollTo(0,y)}};
+T.forEach((t,i)=>{t.onclick=()=>go(t.getAttribute('aria-controls'),1);t.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=T[(i+1)%2];n.focus();n.click()}}});
+if(location.hash==='#client')go('client');
+new IntersectionObserver(([e])=>tw.classList.toggle('s',!e.isIntersecting)).observe(document.querySelector('header'));
+}</script></body></html>
